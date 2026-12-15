@@ -29,7 +29,7 @@
                         return res.clone();
                     })
                     .then(async (r) => {
-                        if (r.url.match(/\.m3u8(\?|$)/)) {
+                        if (r.url.match(/\.m3u8(\?|$)/) && (location.hostname !== "www.mellow-fan.com" || new URL(r.url).hostname !== "ull01.openrec.tv")) {
                             const responseText = await r.text();
                             let title = escapeFilename(document.title);
                             let streamName;
@@ -93,7 +93,7 @@
             if (this.responseURL.match(/\.m3u8(\?|$)/)) {
                 console.log(this.responseURL);
             }
-            if (this.readyState === 4 && new URL(this.responseURL).pathname.endsWith("m3u8")) {
+            if (this.readyState === 4 && new URL(this.responseURL).pathname.endsWith("m3u8") && (location.hostname !== "www.mellow-fan.com" || new URL(this.responseURL).hostname !== "ull01.openrec.tv")) {
                 let title;
                 switch (location.host) {
                     case "nogidoga.com": {
