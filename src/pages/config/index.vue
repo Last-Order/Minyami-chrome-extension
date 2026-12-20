@@ -21,7 +21,7 @@
                 </el-form>
             </el-card>
         </div>
-        <el-card style="text-align: center" v-if="playlists.length === 0" shadow="never">
+        <el-card style="text-align: center" v-if="displayPlaylists.length === 0" shadow="never">
             <div style="font-size: larger">{{ $t("message.noData") }}</div>
             <div style="margin-top: 10px; opacity: .5">{{ $t("message.noDataTip") }}</div>
         </el-card>
@@ -43,7 +43,7 @@
         <el-card v-if="!status.supported" shadow="never">
             <el-alert :title="$t('message.unsupportedTip')" type="error"></el-alert>
         </el-card>
-        <el-card class="playlist-item" v-for="(playlist, index) in playlists" :key="playlist.url" shadow="never">
+        <el-card class="playlist-item" v-for="(playlist, index) in displayPlaylists" :key="playlist.url" shadow="never">
             <div>
                 <div :title="playlist.url" class="playlist-item-playlist-url">
                     <span>{{ playlist.url }}</span>
@@ -59,7 +59,7 @@
                         <el-checkbox v-model="form.live" :label="$t('message.liveMode')"></el-checkbox>
                     </el-form-item>
                 </el-form>
-                <template v-for="chunkList in playlist.chunkLists">
+                <template v-for="chunkList in visibleChunkLists(playlist)">
                     <el-form class="playlist-chunklist-item" :key="chunkList.url">
                         <el-form-item>
                             <div class="playlist-chunklist-item-info">
@@ -190,6 +190,9 @@ export default {
             get: function() {
                 return parseStatusFlags(this.statusFlags);
             }
+        },
+        displayPlaylists() {
+            return this.playlists.filter((playlist) => this.visibleChunkLists(playlist).length > 0);
         }
     },
     async mounted() {
@@ -252,6 +255,18 @@ export default {
                 command += ` --threads ${this.configForm.threads}`;
             }
             return command;
+        },
+        isHiddenChunkList(chunkList) {
+            try {
+                const pageHost = new URL(this.currentUrl).hostname;
+                const mediaHost = new URL(chunkList.url, this.currentUrl).hostname;
+                return /(^|\.)mellow-fan\.com$/i.test(pageHost) && mediaHost === "ull01.openrec.tv";
+            } catch {
+                return false;
+            }
+        },
+        visibleChunkLists(playlist) {
+            return playlist.chunkLists.filter((chunkList) => !this.isHiddenChunkList(chunkList));
         },
         noKey(chunkList) {
             return this.status.missingKey || ("keyUrl" in chunkList && !("keyIndex" in chunkList));
