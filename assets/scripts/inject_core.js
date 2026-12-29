@@ -97,7 +97,7 @@
                 let title;
                 switch (location.host) {
                     case "nogidoga.com": {
-                        title = escapeFilename(document.querySelector(".EpisodePage__Title").innerText);
+                        title = escapeFilename(document.querySelector(".EpisodePage__Title")?.innerText);
                         break;
                     }
                     case "www.dmm.co.jp": {
